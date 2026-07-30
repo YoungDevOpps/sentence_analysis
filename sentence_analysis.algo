@@ -1,0 +1,88 @@
+ALGORITHM SentenceAnalysis
+
+BEGIN
+    // Variable declarations
+    VAR sentence : STRING
+    VAR ch : CHARACTER
+    VAR i, j, k, n : INTEGER
+    VAR isValid, isVowel, alreadySeen : BOOLEAN
+    VAR vowels : ARRAY[1..6] OF CHARACTER := ['a', 'e', 'i', 'o', 'u', 'y']
+
+    // Three counters, as required by the instructions
+    VAR length : INTEGER       // counts every character
+    VAR wordCount : INTEGER    // counts the words (separated by a single space)
+    VAR vowelCount : INTEGER   // counts the vowels
+
+    // Per-vowel breakdown, in order of first appearance in the sentence
+    VAR distinctVowels : ARRAY[1..6] OF CHARACTER
+    VAR distinctCounts : ARRAY[1..6] OF INTEGER
+    VAR distinctCount : INTEGER
+
+    // Data entry : keep asking until the sentence really ends with a point
+    isValid ← FALSE
+
+    WHILE isValid = FALSE DO // O(m), m = number of invalid attempts by the user ; not part of the algorithm's asymptotic cost
+        PRINT "Enter a sentence ending with a point : "
+        READ sentence
+
+        n ← LENGTH(sentence) // O(1) (or O(n) if LENGTH itself scans the string, depending on the language)
+
+        IF n > 0 AND sentence[n] = "." THEN // O(1)
+            isValid ← TRUE
+        ELSE
+            PRINT "The sentence must end with a point. Try again."
+        END IF
+    ENDWHILE
+
+    // Initialization
+    length ← 0
+    wordCount ← 1   // there is always one more word than there are spaces
+    vowelCount ← 0
+    distinctCount ← 0
+
+    // Read the sentence character by character
+    FOR i ← 1 TO n DO // O(n) total : the loop body below is O(1) per character
+        ch ← sentence[i] // O(1)
+
+        length ← length + 1 // O(1) - every character increases the length, including the final point
+
+        IF ch = " " THEN // O(1)
+            wordCount ← wordCount + 1 // O(1)
+        ELSE
+            isVowel ← FALSE
+            FOR j ← 1 TO 6 DO // O(1) - fixed size (6), independent of n
+                IF LOWERCASE(ch) = vowels[j] THEN // O(1)
+                    isVowel ← TRUE
+                END IF
+            END FOR
+
+            IF isVowel = TRUE THEN // O(1)
+                vowelCount ← vowelCount + 1 // O(1)
+
+                // update the per-vowel breakdown, keeping the order of first appearance
+                alreadySeen ← FALSE
+                FOR k ← 1 TO distinctCount DO // O(1) - distinctCount ≤ 6, bounded by the vowel alphabet
+                    IF distinctVowels[k] = LOWERCASE(ch) THEN // O(1)
+                        distinctCounts[k] ← distinctCounts[k] + 1
+                        alreadySeen ← TRUE
+                    END IF
+                END FOR
+
+                IF alreadySeen = FALSE THEN // O(1)
+                    distinctCount ← distinctCount + 1
+                    distinctVowels[distinctCount] ← LOWERCASE(ch)
+                    distinctCounts[distinctCount] ← 1
+                END IF
+            END IF
+        END IF
+    END FOR
+
+    // Display the results
+    PRINT "Length of the sentence : ", length // O(1)
+    PRINT "Number of words : ", wordCount // O(1)
+    PRINT "Number of vowels : ", vowelCount // O(1)
+
+    FOR k ← 1 TO distinctCount DO // O(1) - at most 6 iterations
+        PRINT distinctVowels[k], " : ", distinctCounts[k]
+    END FOR
+END
